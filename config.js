@@ -1,10 +1,11 @@
-// Sapna Mandi — Central Config (Naya product add karne ke liye sirf yahan 1 line jodein)
+// Sapna Mandi — Live Production Config (Pre-connected to your Google Apps Script)
 window.SAPNA_CONFIG = {
   siteName: "SAPNA MANDI",
-  // Google Apps Script deploy karne ke baad apna Web App URL yahan paste karein:
-  apiUrl: "",
-  // Admin PIN (Apps Script me bhi same PIN set karein)
-  preUpdateMinutes: 60, // 30 ya 60 min pehle purana rate hat kar Coming Soon dikhega
+  apiUrl: "https://script.google.com/macros/s/AKfycbwQbtYNHTExZ_cFcMzudzIC8rK82h16G4789Y3GNQDUTJ-YrlOUEdDIO6YB_tk2T_YJ/exec",
+  preUpdateMinutes: 60,
+  tickerText: "Apna Product Yahan Dikhane Ke Liye Call Karen — +91 98765 43210",
+  waNumber: "919876543210",
+  waLabel: "WhatsApp Now (+91 98765 43210)",
   products: [
     { id: "disa_icai",       name: "DISA ICAI",       mandiTime: "05:00 AM", mandiMins: 300,  lastTime: "04:50 AM", startYear: 2014 },
     { id: "delhi_aloo",      name: "DELHI ALOO",      mandiTime: "03:00 PM", mandiMins: 900,  lastTime: "02:50 PM", startYear: 2022 },
