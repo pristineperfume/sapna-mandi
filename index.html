@@ -304,8 +304,30 @@
           disa_icai: YESTERDAY_ISO, delhi_aloo: YESTERDAY_ISO, shri_ganna: YESTERDAY_ISO,
           faridabad_aloo: YESTERDAY_ISO, ghaziabadi_aloo: YESTERDAY_ISO, gal_daal: YESTERDAY_ISO
         },
-        records: {}
+        records: {},
+        isLoading: Boolean(cfg.apiUrl && cfg.apiUrl.startsWith('https://'))
       };
+
+      // Instant 0ms render from last live cache (prevents Coming Soon flash on refresh)
+      const CACHE_KEY = 'sm_live_cache_v1';
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const d = JSON.parse(cached);
+          if (Array.isArray(d.products) && d.products.length) state.products = d.products.map(p => Object.assign({}, p, { mandiMins: parse12HToMins(p.mandiTime) }));
+          if (typeof d.mandiClose === 'boolean') state.mandiClose = d.mandiClose;
+          if (d.tickerText) state.tickerText = d.tickerText;
+          if (d.waNumber) state.waNumber = d.waNumber;
+          if (d.waLabel) state.waLabel = d.waLabel;
+          if (d.preUpdateMinutes) state.preUpdateMinutes = Number(d.preUpdateMinutes);
+          if (d.bannerImageUrl) state.bannerImageUrl = d.bannerImageUrl;
+          if (d.todayRates) state.todayRates = d.todayRates;
+          if (d.yesterdayRates) state.yesterdayRates = Object.assign(state.yesterdayRates, d.yesterdayRates);
+          if (d.rateUpdatedDates) state.rateUpdatedDates = Object.assign(state.rateUpdatedDates, d.rateUpdatedDates);
+          if (d.records) state.records = Object.assign(state.records, d.records);
+          state.isLoading = false;
+        }
+      } catch (e) {}
 
       function seededRate(seedStr) {
         let h = 2166136261;
@@ -340,6 +362,7 @@
       }
 
       function getCardDisplayState(product) {
+        if (state.isLoading) return { text: '•••', type: 'yesterday', sub: 'Loading...' };
         if (state.mandiClose) return { text: 'MANDI CLOSE', type: 'closed', sub: isoToDDMMYYYY(TODAY_ISO) };
         const todayVal = (state.todayRates[product.id] || '').trim();
         const updatedDate = state.rateUpdatedDates[product.id] || YESTERDAY_ISO;
@@ -385,8 +408,13 @@
           if (data.yesterdayRates) state.yesterdayRates = Object.assign(state.yesterdayRates, data.yesterdayRates);
           if (data.rateUpdatedDates) state.rateUpdatedDates = Object.assign(state.rateUpdatedDates, data.rateUpdatedDates);
           if (data.records) state.records = Object.assign(state.records, data.records);
+          state.isLoading = false;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
           renderAll();
-        } catch (err) {}
+        } catch (err) {
+          state.isLoading = false;
+          renderAll();
+        }
       }
 
       function renderBranding() {
@@ -604,6 +632,7 @@
       renderAll();
       fetchLiveFromSheet();
       setInterval(updateHeaderClock, 30000);
+      setInterval(fetchLiveFromSheet, 60000);
       switchView('home');
     })();
   </script>
